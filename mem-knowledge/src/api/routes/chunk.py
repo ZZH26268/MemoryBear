@@ -142,6 +142,7 @@ async def create_chunk(
     create_data: ChunkCreate,
     principal: Annotated[Principal, Depends(get_principal)],
     runtime: Annotated[ProcessRuntime, Depends(get_runtime)],
+    request_id: uuid.UUID | None = None,
 ) -> SuccessEnvelope[dict[str, Any]]:
     async with runtime.database.async_session() as db:
         snapshot = await chunk_service.get_chunk_document_snapshot(
@@ -152,6 +153,7 @@ async def create_chunk(
         )
     mutations = await chunk_management.mutate_chunks(
         runtime, snapshot, items=[create_data], versioned=False,
+        create_identity=(principal.actor_id, request_id) if request_id else None,
     )
     return _success(request, mutations[0].chunk, "Document chunk creation successful")
 

@@ -9,7 +9,6 @@ from pydantic import WrapValidator
 from ...application.runtime import ProcessRuntime
 from ...errors import KnowledgeError
 from ...parser_configuration.options import configuration_options
-from ...rag.retrieval.async_elasticsearch import collection_name_for_knowledge
 from ...repositories.reference import ReferenceRepository
 from ...services import document as document_service
 from ...services import document_v1 as document_v1_service
@@ -254,11 +253,6 @@ async def patch_knowledge(
             principal,
             runtime,
         )
-        if plan.delete_vector_index and plan.write_input_error is None:
-            await (await runtime.elasticsearch.client()).indices.delete(
-                index=collection_name_for_knowledge(knowledge_id),
-                ignore_unavailable=True,
-            )
         outcome = await shared.apply_knowledge_update(
             db,
             plan,
